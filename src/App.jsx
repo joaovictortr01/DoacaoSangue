@@ -2,8 +2,11 @@ import { useState } from 'react'
 import Header from './components/Header'
 import Dashboard from './components/Dashboard'
 import CampanhaCard from './components/CampanhaCard'
+import FormCadastro from './components/FormCadastro'
+import FormCampanha from './components/FormCampanha'
+import UsuarioContext from './context/UsuarioContext'
 
-const campanhas = [
+const campanhasIniciais = [
   {
     id: 1,
     nome: 'Doe Sangue, Doe Vida',
@@ -39,6 +42,14 @@ const campanhas = [
 ]
 
 function App() {
+  const [usuarioAtual, setUsuarioAtual] = useState({
+    nome: 'Visitante',
+    email: '',
+    perfil: 'Usuário comum',
+  })
+
+  const [campanhas, setCampanhas] = useState(campanhasIniciais)
+
   const [somenteAtivas, setSomenteAtivas] = useState(false)
 
   const campanhasExibidas = somenteAtivas
@@ -55,48 +66,73 @@ function App() {
     (campanha) => campanha.encerrada
   ).length
 
+  function cadastrarCampanha(formulario) {
+    const novaCampanha = {
+      id: campanhas.length + 1,
+      ...formulario,
+      encerrada: formulario.status === 'Encerrada',
+    }
+
+    setCampanhas([
+      ...campanhas,
+      novaCampanha,
+    ])
+  }
+
   return (
-    <main className="min-h-screen bg-gray-100">
-      <Header />
+    <UsuarioContext.Provider value={usuarioAtual}>
+      <main className="min-h-screen bg-gray-100">
+        <Header />
 
-      <Dashboard
-        total={total}
-        ativas={ativas}
-        encerradas={encerradas}
-      />
+        <section className="p-6">
+          <FormCadastro onSalvar={setUsuarioAtual} />
+        </section>
 
-      <section className="p-6">
-        <h2 className="mb-4 text-2xl font-bold">
-          Campanhas de doação
-        </h2>
+        <Dashboard
+          total={total}
+          ativas={ativas}
+          encerradas={encerradas}
+        />
 
-        <button
-          onClick={() => setSomenteAtivas(!somenteAtivas)}
-          className="mb-4 rounded-lg bg-red-800 px-4 py-2 font-bold text-white"
-        >
-          {somenteAtivas
-            ? 'Mostrar todas'
-            : 'Mostrar somente ativas'}
-        </button>
+        {usuarioAtual.perfil === 'Administrador' && (
+          <section className="p-6">
+            <FormCampanha onSalvar={cadastrarCampanha} />
+          </section>
+        )}
 
-        <p className="mb-4 text-gray-600">
-          Exibindo {campanhasExibidas.length} campanha(s)
-        </p>
+        <section className="p-6">
+          <h2 className="mb-4 text-2xl font-bold">
+            Campanhas de doação
+          </h2>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {campanhasExibidas.map((campanha) => (
-            <CampanhaCard
-              key={campanha.id}
-              nome={campanha.nome}
-              data={campanha.data}
-              tipoSanguineo={campanha.tipoSanguineo}
-              status={campanha.status}
-              encerrada={campanha.encerrada}
-            />
-          ))}
-        </div>
-      </section>
-    </main>
+          <button
+            onClick={() => setSomenteAtivas(!somenteAtivas)}
+            className="mb-4 rounded-lg bg-red-800 px-4 py-2 font-bold text-white"
+          >
+            {somenteAtivas
+              ? 'Mostrar todas'
+              : 'Mostrar somente ativas'}
+          </button>
+
+          <p className="mb-4 text-gray-600">
+            Exibindo {campanhasExibidas.length} campanha(s)
+          </p>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {campanhasExibidas.map((campanha) => (
+              <CampanhaCard
+                key={campanha.id}
+                nome={campanha.nome}
+                data={campanha.data}
+                tipoSanguineo={campanha.tipoSanguineo}
+                status={campanha.status}
+                encerrada={campanha.encerrada}
+              />
+            ))}
+          </div>
+        </section>
+      </main>
+    </UsuarioContext.Provider>
   )
 }
 
