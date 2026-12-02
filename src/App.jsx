@@ -6,6 +6,7 @@ import RotaProtegida from './components/RotaProtegida'
 import UsuarioContext from './context/UsuarioContext'
 import Home from './pages/Home'
 import Login from './pages/Login'
+import Cadastro from './pages/Cadastro'
 import Campanhas from './pages/Campanhas'
 import Admin from './pages/Admin'
 import supabase from './services/supabase'
@@ -42,45 +43,113 @@ const campanhasIniciais = [
     tipoSanguineo: 'B+',
     status: 'Encerrada',
     encerrada: true
-  },
+  }
 ]
 
 function App() {
   const [usuarioAtual, setUsuarioAtual] = useState(null)
-
+  const [sessao, setSessao] = useState(null)
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
   const [campanhas, setCampanhas] = useState(campanhasIniciais)
 
   useEffect(() => {
-  async function testarConexao() {
+  const { data } = supabase.auth.onAuthStateChange(
+    (evento, novaSessao) => {
+      setSessao(novaSessao)
+
+      if (novaSessao) {
+        setCarregando(true)
+      } else {
+        setUsuarioAtual(null)
+        setCarregando(false)
+      }
+    }
+  )
+
+  useEffect(() => {
+  async function testarPermissao() {
     const { data, error } = await supabase
       .from('campanhas')
-      .select('*')
+      .update({ nome: 'Doe Sangue, Doe Vida' })
+      .eq('id_campanha', 1)
+      .select()
 
-    if (error) {
-      console.log('Erro na consulta:', error)
-    } else {
-      console.log('Campanhas do Supabase:', data)
-    }
+    console.log('Teste de permissão:', data, error)
   }
 
-  testarConexao()
+  if (usuarioAtual?.perfil === 'Usuário comum') {
+    testarPermissao()
+  }
+}, [usuarioAtual])
+
+  return () => {
+    data.subscription.unsubscribe()
+  }
 }, [])
+
+  useEffect(() => {
+    let ativo = true
+
+    async function carregarUsuario() {
+      setErro('')
+
+      if (!sessao) {
+        setUsuarioAtual(null)
+        setCarregando(false)
+        return
+      }
+
+      const { data, error } = await supabase
+        .from('perfis')
+        .select('*')
+        .eq('user_id', sessao.user.id)
+        .single()
+
+      if (!ativo) {
+        return
+      }
+
+      if (error) {
+        console.log('Erro no perfil:', error)
+        setUsuarioAtual(null)
+        setErro(error.message)
+      } else {
+        setUsuarioAtual({
+          ...data,
+          email: sessao.user.email
+        })
+      }
+
+      setCarregando(false)
+    }
+
+    carregarUsuario()
+
+    return () => {
+      ativo = false
+    }
+  }, [sessao])
 
   function cadastrarCampanha(formulario) {
     const novaCampanha = {
       id: campanhas.length + 1,
       ...formulario,
-      encerrada: formulario.status === 'Encerrada',
+      encerrada: formulario.status === 'Encerrada'
     }
 
     setCampanhas([
       ...campanhas,
-      novaCampanha,
+      novaCampanha
     ])
   }
 
-  function sair() {
-    setUsuarioAtual(null)
+  async function sair() {
+    const { error } = await supabase.auth.signOut()
+
+    if (error) {
+      setErro('Não foi possível sair da conta.')
+    }
   }
 
   return (
@@ -88,37 +157,56 @@ function App() {
       <main className="min-h-screen bg-gray-100">
         <Header />
 
-        <Menu onSair={sair} />
+        {erro && (
+          <p className="text-red-600 text-center p-4">
+            {erro}
+          </p>
+        )}
 
-        <Routes>
-          <Route
-            path="/"
-            element={<Home campanhas={campanhas} />}
-          />
+        {carregando ? (
+          <p className="text-center p-6">
+            Carregando...
+          </p>
+        ) : (
+          <>
+            <Menu onSair={sair} />
 
-          <Route
-            path="/login"
-            element={<Login onLogin={setUsuarioAtual} />}
-          />
+            <Routes>
+              <Route
+                path="/"
+                element={<Home campanhas={campanhas} />}
+              />
 
-          <Route
-            path="/campanhas"
-            element={
-              <RotaProtegida>
-                <Campanhas campanhas={campanhas} />
-              </RotaProtegida>
-            }
-          />
+              <Route
+                path="/login"
+                element={<Login />}
+              />
 
-          <Route
-            path="/admin"
-            element={
-              <RotaProtegida perfil="Administrador">
-                <Admin onSalvar={cadastrarCampanha} />
-              </RotaProtegida>
-            }
-          />
-        </Routes>
+              <Route
+                path="/cadastro"
+                element={<Cadastro />}
+              />
+
+              <Route
+                path="/campanhas"
+                element={
+                  <RotaProtegida>
+                    <Campanhas campanhas={campanhas} />
+                  </RotaProtegida>
+                }
+              />
+
+              <Route
+                path="/admin"
+                element={
+                  <RotaProtegida perfil="Administrador">
+                    <Admin onSalvar={cadastrarCampanha} />
+                  </RotaProtegida>
+                }
+              />
+            </Routes>
+          </>
+        )}
       </main>
     </UsuarioContext.Provider>
   )
