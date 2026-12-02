@@ -1,41 +1,62 @@
 import { useState } from 'react'
 import CampanhaCard from '../components/CampanhaCard'
 
-function Campanhas({ campanhas }) {
-  const [somenteAtivas, setSomenteAtivas] = useState(false)
+function Campanhas({ campanhas, isLoading, isError }) {
+  const [filtro, setFiltro] = useState('Todas')
 
-  const campanhasExibidas = somenteAtivas
-    ? campanhas.filter((campanha) => !campanha.encerrada)
-    : campanhas
+  const campanhasFiltradas = campanhas.filter(
+    (campanha) =>
+      filtro === 'Todas' || campanha.status === filtro
+  )
 
   return (
-    <section className="p-6">
-      <h2 className="mb-4 text-2xl font-bold">
+    <section className="max-w-6xl mx-auto p-6">
+      <h2 className="text-2xl font-bold text-red-700 mb-4">
         Campanhas de doação
       </h2>
 
-      <button
-        onClick={() => setSomenteAtivas(!somenteAtivas)}
-        className="mb-4 rounded-lg bg-red-800 px-4 py-2 font-bold text-white"
-      >
-        {somenteAtivas
-          ? 'Mostrar todas'
-          : 'Mostrar somente ativas'}
-      </button>
+      <div className="flex flex-wrap gap-2 mb-6">
+        <button
+          onClick={() => setFiltro('Todas')}
+          className="bg-red-700 text-white px-4 py-2 rounded"
+        >
+          Todas
+        </button>
 
-      <p className="mb-4 text-gray-600">
-        Exibindo {campanhasExibidas.length} campanha(s)
-      </p>
+        <button
+          onClick={() => setFiltro('Ativa')}
+          className="bg-green-700 text-white px-4 py-2 rounded"
+        >
+          Ativas
+        </button>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {campanhasExibidas.map((campanha) => (
+        <button
+          onClick={() => setFiltro('Encerrada')}
+          className="bg-gray-600 text-white px-4 py-2 rounded"
+        >
+          Encerradas
+        </button>
+      </div>
+
+      {isLoading && (
+        <p>Carregando campanhas...</p>
+      )}
+
+      {isError && (
+        <p className="text-red-600">
+          Erro ao carregar campanhas.
+        </p>
+      )}
+
+      {!isLoading && !isError && campanhasFiltradas.length === 0 && (
+        <p>Nenhuma campanha encontrada.</p>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {campanhasFiltradas.map((campanha) => (
           <CampanhaCard
-            key={campanha.id}
-            nome={campanha.nome}
-            data={campanha.data}
-            tipoSanguineo={campanha.tipoSanguineo}
-            status={campanha.status}
-            encerrada={campanha.encerrada}
+            key={campanha.id_campanha}
+            campanha={campanha}
           />
         ))}
       </div>

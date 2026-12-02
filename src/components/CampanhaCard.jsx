@@ -1,35 +1,29 @@
-function CampanhaCard({ nome, data, tipoSanguineo, status, encerrada }) {
+function CampanhaCard({ campanha }) {
   return (
-    <article
-      className={`rounded-lg border p-4 shadow ${
-        encerrada
-          ? 'border-gray-300 bg-gray-100'
-          : 'border-green-500 bg-white'
-      }`}
-    >
-      <h2 className="text-lg font-bold">
-        {nome}
-      </h2>
+    <article className="bg-white rounded shadow p-5">
+      <h3 className="text-xl font-bold text-red-700 mb-3">
+        {campanha.nome}
+      </h3>
 
-      <p className="text-gray-600">
-        Data: {data}
+      <p>
+        Data: {campanha.data_campanha.split('-').reverse().join('/')}
       </p>
 
-      <p className="text-gray-600">
-        Tipo sanguíneo: {tipoSanguineo}
+      <p>
+        Tipo sanguíneo: {campanha.tipo_sanguineo}
       </p>
 
-      <p className={encerrada
-        ? 'font-bold text-gray-600'
-        : 'font-bold text-green-600'}>
-        Status: {status}
+      <p>
+        Local: {campanha.locais_coletas?.nome}
       </p>
 
-      {encerrada && (
-        <p className="mt-3 text-sm font-bold text-gray-600">
-          Campanha finalizada
-        </p>
-      )}
+      <p className={
+        campanha.status === 'Ativa'
+          ? 'text-green-600 font-bold mt-3'
+          : 'text-gray-500 font-bold mt-3'
+      }>
+        {campanha.status}
+      </p>
     </article>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Routes, Route } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import Header from './components/Header'
 import Menu from './components/Menu'
 import RotaProtegida from './components/RotaProtegida'
@@ -10,72 +11,43 @@ import Cadastro from './pages/Cadastro'
 import Campanhas from './pages/Campanhas'
 import Admin from './pages/Admin'
 import supabase from './services/supabase'
-
-const campanhasIniciais = [
-  {
-    id: 1,
-    nome: 'Doe Sangue, Doe Vida',
-    data: '10/12/2026',
-    tipoSanguineo: 'Todos',
-    status: 'Ativa',
-    encerrada: false
-  },
-  {
-    id: 2,
-    nome: 'Campanha Solidária',
-    data: '15/12/2026',
-    tipoSanguineo: 'O+',
-    status: 'Ativa',
-    encerrada: false
-  },
-  {
-    id: 3,
-    nome: 'Doe Esperança',
-    data: '01/12/2026',
-    tipoSanguineo: 'A+',
-    status: 'Encerrada',
-    encerrada: true
-  },
-  {
-    id: 4,
-    nome: 'Sangue que Salva',
-    data: '25/11/2026',
-    tipoSanguineo: 'B+',
-    status: 'Encerrada',
-    encerrada: true
-  }
-]
+import { buscarCampanhas } from './services/campanhas'
 
 function App() {
   const [usuarioAtual, setUsuarioAtual] = useState(null)
-  const [sessao, setSessao] = useState(null)
+  const [sessao, setSessao] = useState(undefined)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
-  const [campanhas, setCampanhas] = useState(campanhasIniciais)
+
+  const {
+    data: campanhas = [],
+    isLoading,
+    isError
+  } = useQuery({
+    queryKey: ['campanhas'],
+    queryFn: buscarCampanhas
+  })
 
   useEffect(() => {
-  const { data } = supabase.auth.onAuthStateChange(
-    (evento, novaSessao) => {
-      setSessao(novaSessao)
-
-      if (novaSessao) {
-        setCarregando(true)
-      } else {
-        setUsuarioAtual(null)
-        setCarregando(false)
+    const { data } = supabase.auth.onAuthStateChange(
+      (evento, novaSessao) => {
+        setSessao(novaSessao)
       }
-    }
-  )
+    )
 
-  return () => {
-    data.subscription.unsubscribe()
-  }
-}, [])
+    return () => {
+      data.subscription.unsubscribe()
+    }
+  }, [])
 
   useEffect(() => {
     let ativo = true
 
     async function carregarUsuario() {
+      if (sessao === undefined) {
+        return
+      }
+
       setErro('')
 
       if (!sessao) {
@@ -83,6 +55,8 @@ function App() {
         setCarregando(false)
         return
       }
+
+      setCarregando(true)
 
       const { data, error } = await supabase
         .from('perfis')
@@ -95,9 +69,8 @@ function App() {
       }
 
       if (error) {
-        console.log('Erro no perfil:', error)
         setUsuarioAtual(null)
-        setErro(error.message)
+        setErro('Não foi possível carregar o perfil.')
       } else {
         setUsuarioAtual({
           ...data,
@@ -114,19 +87,6 @@ function App() {
       ativo = false
     }
   }, [sessao])
-
-  function cadastrarCampanha(formulario) {
-    const novaCampanha = {
-      id: campanhas.length + 1,
-      ...formulario,
-      encerrada: formulario.status === 'Encerrada'
-    }
-
-    setCampanhas([
-      ...campanhas,
-      novaCampanha
-    ])
-  }
 
   async function sair() {
     const { error } = await supabase.auth.signOut()
@@ -158,7 +118,13 @@ function App() {
             <Routes>
               <Route
                 path="/"
-                element={<Home campanhas={campanhas} />}
+                element={
+                  <Home
+                    campanhas={campanhas}
+                    isLoading={isLoading}
+                    isError={isError}
+                  />
+                }
               />
 
               <Route
@@ -175,7 +141,11 @@ function App() {
                 path="/campanhas"
                 element={
                   <RotaProtegida>
-                    <Campanhas campanhas={campanhas} />
+                    <Campanhas
+                      campanhas={campanhas}
+                      isLoading={isLoading}
+                      isError={isError}
+                    />
                   </RotaProtegida>
                 }
               />
@@ -184,7 +154,11 @@ function App() {
                 path="/admin"
                 element={
                   <RotaProtegida perfil="Administrador">
-                    <Admin onSalvar={cadastrarCampanha} />
+                    <Admin
+                      campanhas={campanhas}
+                      isLoading={isLoading}
+                      isError={isError}
+                    />
                   </RotaProtegida>
                 }
               />
