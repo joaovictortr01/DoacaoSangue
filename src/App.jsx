@@ -1,15 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+
 import Header from './components/Header'
 import Menu from './components/Menu'
 import RotaProtegida from './components/RotaProtegida'
 import UsuarioContext from './context/UsuarioContext'
+
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Cadastro from './pages/Cadastro'
 import Campanhas from './pages/Campanhas'
 import Admin from './pages/Admin'
+
+import Agendamentos from './pages/Agendamentos'
+import MinhasDoacoes from './pages/MinhasDoacoes'
+import AdminAgendamentos from './pages/AdminAgendamentos'
+import AdminDoacoes from './pages/AdminDoacoes'
+
 import supabase from './services/supabase'
 import { buscarCampanhas } from './services/campanhas'
 
@@ -18,6 +26,8 @@ function App() {
   const [sessao, setSessao] = useState(undefined)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+
+  const queryClient = useQueryClient()
 
   const {
     data: campanhas = [],
@@ -93,6 +103,18 @@ function App() {
 
     if (error) {
       setErro('Não foi possível sair da conta.')
+    } else {
+      queryClient.removeQueries({
+        queryKey: ['agendamentos']
+      })
+
+      queryClient.removeQueries({
+        queryKey: ['doacoes']
+      })
+
+      queryClient.removeQueries({
+        queryKey: ['usuarios']
+      })
     }
   }
 
@@ -107,15 +129,20 @@ function App() {
           </p>
         )}
 
-        {carregando ? (
-          <p className="text-center p-6">
-            Carregando...
-          </p>
-        ) : (
+        {carregando ||
+          (usuarioAtual && usuarioAtual.user_id !== sessao?.user.id)
+          ? (
+            <p className="text-center p-6">
+              Carregando...
+            </p>
+          ) : (
           <>
             <Menu onSair={sair} />
 
             <Routes>
+
+              {/* Rotas públicas */}
+
               <Route
                 path="/"
                 element={
@@ -137,6 +164,8 @@ function App() {
                 element={<Cadastro />}
               />
 
+              {/* Rota para usuários autenticados */}
+
               <Route
                 path="/campanhas"
                 element={
@@ -150,6 +179,28 @@ function App() {
                 }
               />
 
+              {/* Rotas exclusivas do usuário comum */}
+
+              <Route
+                path="/agendamentos"
+                element={
+                  <RotaProtegida perfil="Usuário comum">
+                    <Agendamentos campanhas={campanhas} />
+                  </RotaProtegida>
+                }
+              />
+
+              <Route
+                path="/minhas-doacoes"
+                element={
+                  <RotaProtegida perfil="Usuário comum">
+                    <MinhasDoacoes />
+                  </RotaProtegida>
+                }
+              />
+
+              {/* Rotas exclusivas do administrador */}
+
               <Route
                 path="/admin"
                 element={
@@ -162,6 +213,25 @@ function App() {
                   </RotaProtegida>
                 }
               />
+
+              <Route
+                path="/admin/agendamentos"
+                element={
+                  <RotaProtegida perfil="Administrador">
+                    <AdminAgendamentos />
+                  </RotaProtegida>
+                }
+              />
+
+              <Route
+                path="/admin/doacoes"
+                element={
+                  <RotaProtegida perfil="Administrador">
+                    <AdminDoacoes campanhas={campanhas} />
+                  </RotaProtegida>
+                }
+              />
+
             </Routes>
           </>
         )}

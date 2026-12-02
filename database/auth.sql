@@ -125,3 +125,26 @@ ON public.perfis
 FOR SELECT
 TO authenticated
 USING (public.eh_administrador());
+
+
+CREATE POLICY "Administrador atualiza agendamentos"
+ON public.agendamentos
+FOR UPDATE
+TO authenticated
+USING (public.eh_administrador())
+WITH CHECK (public.eh_administrador());
+
+CREATE POLICY "Usuario agenda campanha ativa"
+ON public.agendamentos
+AS RESTRICTIVE
+FOR INSERT
+TO authenticated
+WITH CHECK (
+    EXISTS (
+        SELECT 1
+        FROM public.campanhas
+        WHERE campanhas.id_campanha = agendamentos.id_campanha
+        AND campanhas.status = 'Ativa'
+        AND campanhas.data_campanha = agendamentos.data_agendamento
+    )
+);

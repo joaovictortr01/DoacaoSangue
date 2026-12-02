@@ -12,34 +12,59 @@ function Menu({ onSair }) {
   }
 
   return (
-    <nav className="bg-red-800 text-white p-4 flex flex-wrap gap-4 items-center">
-      <Link to="/">Início</Link>
+    <nav className="bg-red-800 text-white p-4">
+      <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-4">
 
-      {usuario ? (
-        <>
-          <Link to="/campanhas">Campanhas</Link>
+        <Link to="/">Início</Link>
 
-          {usuario.perfil === 'Administrador' && (
-            <Link to="/admin">Administração</Link>
-          )}
+        {usuario ? (
+          <>
+            <Link to="/campanhas">Campanhas</Link>
 
-          <span className="ml-auto">
-            Olá, {usuario.nome}
-          </span>
+            {usuario.perfil === 'Usuário comum' && (
+              <>
+                <Link to="/agendamentos">
+                  Meus agendamentos
+                </Link>
 
-          <button
-            onClick={sair}
-            className="bg-red-600 px-4 py-1 rounded"
-          >
-            Sair
-          </button>
-        </>
-      ) : (
-        <>
-          <Link to="/login">Login</Link>
-          <Link to="/cadastro">Cadastro</Link>
-        </>
-      )}
+                <Link to="/minhas-doacoes">
+                  Minhas doações
+                </Link>
+              </>
+            )}
+
+            {usuario.perfil === 'Administrador' && (
+              <>
+                <Link to="/admin">
+                  Administração
+                </Link>
+
+                <Link to="/admin/agendamentos">
+                  Gerenciar agendamentos
+                </Link>
+
+                <Link to="/admin/doacoes">
+                  Gerenciar doações
+                </Link>
+              </>
+            )}
+
+            <span>Olá, {usuario.nome}</span>
+
+            <button
+              onClick={sair}
+              className="bg-white text-red-800 px-3 py-1 rounded"
+            >
+              Sair
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/login">Login</Link>
+            <Link to="/cadastro">Cadastro</Link>
+          </>
+        )}
+      </div>
     </nav>
   )
 }
