@@ -4,17 +4,21 @@ import CampanhaCard from './components/CampanhaCard'
 
 function App() {
   return (
-    <main>
+    <main className="min-h-screen bg-gray-100">
       <Header />
 
       <Dashboard />
 
-      <section>
-        <h2>Campanhas de doação</h2>
+      <section className="p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Campanhas de doação
+        </h2>
 
-        <CampanhaCard />
-        <CampanhaCard />
-        <CampanhaCard />
+        <div className="grid gap-4">
+          <CampanhaCard />
+          <CampanhaCard />
+          <CampanhaCard />
+        </div>
       </section>
     </main>
   )
