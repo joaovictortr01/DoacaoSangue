@@ -45,7 +45,7 @@ function FormCadastro({ onSalvar }) {
       className="rounded-lg bg-white p-6 shadow"
     >
       <h2 className="mb-4 text-2xl font-bold">
-        Cadastro de usuário
+        Acesso ao sistema
       </h2>
 
       <label className="block font-bold">
@@ -97,7 +97,7 @@ function FormCadastro({ onSalvar }) {
         type="submit"
         className="mt-5 rounded-lg bg-red-800 px-4 py-2 font-bold text-white"
       >
-        Salvar
+        Entrar
       </button>
 
       {mensagem && (

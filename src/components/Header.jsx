@@ -15,13 +15,19 @@ function Header() {
       </p>
 
       <div className="mt-4">
-        <p className="font-bold">
-          Usuário: {usuario.nome}
-        </p>
+        {usuario ? (
+          <div>
+            <p className="font-bold">
+              Usuário: {usuario.nome}
+            </p>
 
-        <p>
-          Perfil: {usuario.perfil}
-        </p>
+            <p>
+              Perfil: {usuario.perfil}
+            </p>
+          </div>
+        ) : (
+          <p>Usuário: Visitante</p>
+        )}
       </div>
     </header>
   )

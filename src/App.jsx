@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { Routes, Route } from 'react-router-dom'
 import Header from './components/Header'
-import Dashboard from './components/Dashboard'
-import CampanhaCard from './components/CampanhaCard'
-import FormCadastro from './components/FormCadastro'
-import FormCampanha from './components/FormCampanha'
+import Menu from './components/Menu'
+import RotaProtegida from './components/RotaProtegida'
 import UsuarioContext from './context/UsuarioContext'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Campanhas from './pages/Campanhas'
+import Admin from './pages/Admin'
 
 const campanhasIniciais = [
   {
@@ -42,29 +45,9 @@ const campanhasIniciais = [
 ]
 
 function App() {
-  const [usuarioAtual, setUsuarioAtual] = useState({
-    nome: 'Visitante',
-    email: '',
-    perfil: 'Usuário comum',
-  })
+  const [usuarioAtual, setUsuarioAtual] = useState(null)
 
   const [campanhas, setCampanhas] = useState(campanhasIniciais)
-
-  const [somenteAtivas, setSomenteAtivas] = useState(false)
-
-  const campanhasExibidas = somenteAtivas
-    ? campanhas.filter((campanha) => !campanha.encerrada)
-    : campanhas
-
-  const total = campanhas.length
-
-  const ativas = campanhas.filter(
-    (campanha) => !campanha.encerrada
-  ).length
-
-  const encerradas = campanhas.filter(
-    (campanha) => campanha.encerrada
-  ).length
 
   function cadastrarCampanha(formulario) {
     const novaCampanha = {
@@ -79,58 +62,46 @@ function App() {
     ])
   }
 
+  function sair() {
+    setUsuarioAtual(null)
+  }
+
   return (
     <UsuarioContext.Provider value={usuarioAtual}>
       <main className="min-h-screen bg-gray-100">
         <Header />
 
-        <section className="p-6">
-          <FormCadastro onSalvar={setUsuarioAtual} />
-        </section>
+        <Menu onSair={sair} />
 
-        <Dashboard
-          total={total}
-          ativas={ativas}
-          encerradas={encerradas}
-        />
+        <Routes>
+          <Route
+            path="/"
+            element={<Home campanhas={campanhas} />}
+          />
 
-        {usuarioAtual.perfil === 'Administrador' && (
-          <section className="p-6">
-            <FormCampanha onSalvar={cadastrarCampanha} />
-          </section>
-        )}
+          <Route
+            path="/login"
+            element={<Login onLogin={setUsuarioAtual} />}
+          />
 
-        <section className="p-6">
-          <h2 className="mb-4 text-2xl font-bold">
-            Campanhas de doação
-          </h2>
+          <Route
+            path="/campanhas"
+            element={
+              <RotaProtegida>
+                <Campanhas campanhas={campanhas} />
+              </RotaProtegida>
+            }
+          />
 
-          <button
-            onClick={() => setSomenteAtivas(!somenteAtivas)}
-            className="mb-4 rounded-lg bg-red-800 px-4 py-2 font-bold text-white"
-          >
-            {somenteAtivas
-              ? 'Mostrar todas'
-              : 'Mostrar somente ativas'}
-          </button>
-
-          <p className="mb-4 text-gray-600">
-            Exibindo {campanhasExibidas.length} campanha(s)
-          </p>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            {campanhasExibidas.map((campanha) => (
-              <CampanhaCard
-                key={campanha.id}
-                nome={campanha.nome}
-                data={campanha.data}
-                tipoSanguineo={campanha.tipoSanguineo}
-                status={campanha.status}
-                encerrada={campanha.encerrada}
-              />
-            ))}
-          </div>
-        </section>
+          <Route
+            path="/admin"
+            element={
+              <RotaProtegida perfil="Administrador">
+                <Admin onSalvar={cadastrarCampanha} />
+              </RotaProtegida>
+            }
+          />
+        </Routes>
       </main>
     </UsuarioContext.Provider>
   )
