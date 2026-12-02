@@ -67,22 +67,6 @@ function App() {
     }
   )
 
-  useEffect(() => {
-  async function testarPermissao() {
-    const { data, error } = await supabase
-      .from('campanhas')
-      .update({ nome: 'Doe Sangue, Doe Vida' })
-      .eq('id_campanha', 1)
-      .select()
-
-    console.log('Teste de permissão:', data, error)
-  }
-
-  if (usuarioAtual?.perfil === 'Usuário comum') {
-    testarPermissao()
-  }
-}, [usuarioAtual])
-
   return () => {
     data.subscription.unsubscribe()
   }
