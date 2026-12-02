@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Header from './components/Header'
 import Menu from './components/Menu'
@@ -8,6 +8,7 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Campanhas from './pages/Campanhas'
 import Admin from './pages/Admin'
+import supabase from './services/supabase'
 
 const campanhasIniciais = [
   {
@@ -48,6 +49,22 @@ function App() {
   const [usuarioAtual, setUsuarioAtual] = useState(null)
 
   const [campanhas, setCampanhas] = useState(campanhasIniciais)
+
+  useEffect(() => {
+  async function testarConexao() {
+    const { data, error } = await supabase
+      .from('campanhas')
+      .select('*')
+
+    if (error) {
+      console.log('Erro na consulta:', error)
+    } else {
+      console.log('Campanhas do Supabase:', data)
+    }
+  }
+
+  testarConexao()
+}, [])
 
   function cadastrarCampanha(formulario) {
     const novaCampanha = {
