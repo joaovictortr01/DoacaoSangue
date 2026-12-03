@@ -1,4 +1,4 @@
-# Plataforma de Campanhas e Doações de Sangue
+# HemoVida - Plataforma de Campanhas e Doações de Sangue
 
 ## Sobre o projeto
 

@@ -36,7 +36,7 @@ function Menu({ onSair }) {
             {usuario.perfil === 'Administrador' && (
               <>
                 <Link to="/admin">
-                  Administração
+                  Gerenciar campanhas
                 </Link>
 
                 <Link to="/admin/agendamentos">

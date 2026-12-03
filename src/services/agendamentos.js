@@ -47,3 +47,17 @@ export async function atualizarAgendamento(id, status) {
 
   return data
 }
+
+export async function concluirAgendamento(id, volume) {
+  const { error } = await supabase.rpc(
+    'concluir_agendamento',
+    {
+      p_id_agendamento: id,
+      p_volume: Number(volume)
+    }
+  )
+
+  if (error) {
+    throw error
+  }
+}

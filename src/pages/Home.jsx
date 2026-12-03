@@ -8,7 +8,7 @@ function Home({ campanhas, isLoading, isError }) {
   return (
     <section className="max-w-6xl mx-auto p-6">
       <h2 className="text-2xl font-bold text-red-700 mb-4">
-        Bem-vindo à plataforma de doação de sangue
+        Bem-vindo ao HemoVida
       </h2>
 
       <p className="mb-6">
