@@ -1,16 +1,72 @@
-# React + Vite
+# Plataforma de Campanhas e Doações de Sangue
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Sobre o projeto
 
-Currently, two official plugins are available:
+Está é uma aplicação web desenvolvida como trabalho avaliativo da disciplina de Desenvolvimento Front-end do curso de Sistemas de Informação.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+O sistema tem como objetivo divulgar campanhas de doação de sangue, permitindo que usuários realizem agendamentos e acompanhem seu histórico de doações.
 
-## React Compiler
+## Tecnologias utilizadas
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- Vite
+- JavaScript
+- Tailwind CSS
+- React Router
+- TanStack Query
+- Supabase
+- PostgreSQL
+- Git e GitHub
 
-## Expanding the Oxlint configuration
+## Funcionalidades
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### Visitante
+
+- Visualizar campanhas ativas.
+- Realizar cadastro.
+- Realizar login.
+
+### Usuário comum
+
+- Consultar campanhas.
+- Realizar agendamentos.
+- Acompanhar seus agendamentos.
+- Consultar seu histórico de doações.
+
+### Administrador
+
+- Cadastrar, consultar, editar e excluir campanhas.
+- Gerenciar agendamentos.
+- Cadastrar, consultar, editar e excluir registros de doações dos usuários.
+
+## Banco de dados
+
+O banco de dados foi desenvolvido utilizando Supabase e PostgreSQL, contendo cinco tabelas:
+
+- perfis
+- locais_coletas
+- campanhas
+- doacoes
+- agendamentos
+
+As permissões são controladas por políticas de Row Level Security (RLS).
+
+## Como executar o projeto
+
+1. Clone o repositório.
+2. Abra a pasta do projeto.
+3. Execute `npm install`.
+4. Crie um arquivo `.env` utilizando o `.env.example` como referência.
+5. Configure a URL e a chave publicável do Supabase.
+6. Execute `npm run dev`.
+7. Acesse o endereço informado no terminal.
+
+## Scripts SQL
+
+A pasta `database` contém os scripts utilizados na configuração do banco de dados:
+
+- `schema.sql`: criação das tabelas.
+- `seed.sql`: inserção dos dados de exemplo.
+- `auth.sql`: criação automática de perfis e políticas de acesso.
+
+Para configurar um novo banco de dados vazio, execute os scripts na ordem schema, seed e auth.
