@@ -1,0 +1,11 @@
+ALUNO: João Victor de Souza Soares
+PROJETO: HemoVida - Plataforma de Campanhas e Doações de Sangue
+
+URL DA APLICAÇÃO PUBLICADA:
+https://doacao-sangue-iota.vercel.app/
+
+REPOSITÓRIO GITHUB:
+https://github.com/joaovictortr01/DoacaoSangue
+
+VÍDEO NO YOUTUBE — NÃO LISTADO:
+https://youtu.be/ojgbgoWsseo
